@@ -82,7 +82,7 @@ export function Contact({ github }) {
         return;
       }
       form.reset();
-      setStatus("Message sent. Thank you for reaching out!");
+      setStatus("Message sent. Check your inbox for a confirmation.");
     } catch {
       setStatus("Could not confirm delivery. Your draft is still here.");
     } finally {
@@ -167,7 +167,7 @@ export function Contact({ github }) {
         <small role="status">
           {status ||
             (configured
-              ? "Sent through EmailJS."
+              ? "I’ll send a confirmation to your email address."
               : "Copy your draft and paste it into a GitHub issue.")}
         </small>
       </form>

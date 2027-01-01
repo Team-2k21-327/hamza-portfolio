@@ -15,3 +15,5 @@ Run `VITE_PROJECTS_API=true npm run build` then `npm run api` to serve the UI an
 Set serviceId, templateId and publicKey in public/emailjs.json and rebuild. Only public browser settings belong here. The footer loads the deployed emailjs.json at runtime. Without all three values it offers a public GitHub contact option and copies a draft locally.
 
 Use a fixed recipient in the EmailJS template. Set Reply-To to {{reply_to}} and include {{name}}, {{email}} and {{message}} in the body. Keep account passwords and private keys out of the repository. Restrict submissions to the portfolio origin in EmailJS where available. The browser cooldown only prevents accidental repeats.
+
+In EmailJS, Hamza Portfolio Contact links to Hamza Portfolio Confirmation under Auto-Reply. The confirmation goes to {{email}} and uses a fixed Reply-To address. Keep the visitor message out of the confirmation. The browser sends one request and EmailJS handles the second email, which counts against the request quota.
