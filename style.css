@@ -102,7 +102,7 @@ button svg {
 }
 #Home {
   color: white;
-  background: #0c1025;
+  background: #0c1025 url("/valley.webp") 65% center / cover;
 }
 #Home::after {
   content: "";
@@ -467,5 +467,26 @@ button:hover {
 @media (max-width: 600px) {
   .motion {
     bottom: 180px;
+  }
+}
+@media (min-width: 601px) and (max-width: 1050px) {
+  #Home::after {
+    background:
+      linear-gradient(0deg, #080c18, transparent 26%),
+      linear-gradient(90deg, #040714ee, #080b20ad 50%, transparent 75%);
+  }
+  .light #Home::after {
+    background: linear-gradient(
+      90deg,
+      #faf9fff5,
+      #faf9ffcc 51%,
+      transparent 76%
+    );
+  }
+  .intro p {
+    max-width: min(54vw, 430px);
+  }
+  h1 {
+    font-size: min(9.5vw, 78px);
   }
 }

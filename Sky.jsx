@@ -31,7 +31,7 @@ export default function Sky() {
     }
     function draw(now) {
       frame = requestAnimationFrame(draw);
-      if (now - last < 32) return;
+      if (now - last < 15) return;
       clock.current += Math.min(now - last, 100) / 1000;
       last = now;
       scene.draw(clock.current);
@@ -48,11 +48,30 @@ export default function Sky() {
       sync();
     });
     const sizes = new ResizeObserver(resize);
+    let disposed = false;
+    const restore = () => {
+      scene.restore();
+      resize();
+    };
+    const lost = (e) => e.preventDefault();
+    canvas.addEventListener("webglcontextlost", lost);
+    canvas.addEventListener("webglcontextrestored", restore);
+    scene.ready
+      .then(() => {
+        if (!disposed) resize();
+      })
+      .catch((err) => {
+        console.error(err);
+        canvas.hidden = true;
+      });
     resize();
     sizes.observe(canvas);
     observer.observe(canvas);
     document.addEventListener("visibilitychange", sync);
     return () => {
+      disposed = true;
+      canvas.removeEventListener("webglcontextlost", lost);
+      canvas.removeEventListener("webglcontextrestored", restore);
       cancelAnimationFrame(frame);
       observer.disconnect();
       sizes.disconnect();
