@@ -70,15 +70,17 @@ void main(){
    vec2 q=tex-vec2(.632,.493);
    float sun=exp(-length(q*vec2(8.,15.)));
    color.rgb+=sun*vec3(.23,.12,.065)*(.68+.32*sin(.78*t));
+   float light=exp(-pow(abs((tex.x-.66-.18*sin(t*.28))*5.),2.));
+   color.rgb+=vec3(.07,.105,.19)*light*smoothstep(.37,.52,tex.y)*(1.-smoothstep(.62,.84,tex.y));
    if(tex.y>.43&&tex.y<.88){
      vec2 p=tex*vec2(9.,43.)-vec2(.22*t,.12*sin(t*.6));
      float mist=.7*noise(p)+.3*noise(p*2.1-vec2(.11*t,0.));
      float band=exp(-pow(abs((tex.y-.68)*9.),2.))*smoothstep(.26,.44,tex.x)*(1.-smoothstep(.81,.97,tex.x));
-     color.rgb=mix(color.rgb,vec3(.74,.68,.9),.33*band*mist*mist);
+     color.rgb=mix(color.rgb,vec3(.74,.68,.9),.44*band*mist*mist);
      float water=smoothstep(.53,.78,color.r)*smoothstep(.54,.58,tex.y)*(1.-smoothstep(.68,.71,tex.y))*(1.-smoothstep(.052,.085,abs(q.x)));
      color.rgb+=water*.17*sin(tex.y*960.+t*3.+noise(tex*110.)*5.);
    }
- }else if(layer>1.5){ color.rgb*=vec3(.37,.42,.55); }
+ }else if(layer>1.5){ color.rgb*=vec3(.37,.42,.55); if(layer>3.5)color*=smoothstep(0.,2.,mod(t,12.)); }
  gl_FragColor=color;
 }`;
 function renderer(gl, images) {
@@ -153,7 +155,7 @@ function renderer(gl, images) {
 function software(c, images) {
   return (w, h, t, cam, planes) => {
     planes.forEach(([x, y, width, height], i) => {
-      const z = [75, 3, 2, 1.6][i],
+      const z = [75, 3, 2, 1.6, 1.4][i],
         zoom = z / (z - cam[2]);
       c.save();
       c.scale(c.canvas.width / w, c.canvas.height / h);
@@ -161,6 +163,7 @@ function software(c, images) {
       c.scale(zoom, zoom);
       c.translate(x - 0.65 * w, y - 0.52 * h);
       if (i === 1) c.translate(3 * Math.sin(0.8 * t), -2 * Math.sin(t * 1.43));
+      if (i === 4) c.globalAlpha = Math.min(1, (t % 12) / 2);
       if (i > 1) c.rotate(0.009 * Math.sin(t + i));
       if (width < 0) c.scale(-1, 1);
       c.drawImage(images[Math.min(2, i)], 0, 0, Math.abs(width), height);
@@ -210,11 +213,15 @@ export function createForest(canvas) {
     const y = (phone ? 0.63 : 0.48) * h - H * 0.493;
     const cam = [
       Math.min(1, w / h) *
-        (0.092 * Math.sin(t * 0.37) + 0.025 * Math.sin(t * 0.72)),
-      0.014 * Math.sin(t * 0.53),
-      0.135 * Math.sin(0.32 * t),
+        (0.116 * Math.sin(t * 0.37) + 0.029 * Math.sin(t * 0.72)),
+      0.018 * Math.sin(t * 0.53),
+      0.204 * Math.sin(0.32 * t),
     ];
     const edge = Math.min(w * 0.47, h * 0.66);
+    // Pass successive pines along the left of the forest path.
+    const distance = 1 - (t % 12) / 12;
+    const spread = edge / (0.55 + distance);
+    const nearX = w * 0.24 - (edge * 0.55) / (distance + 0.15);
     render(w, h, t, cam, [
       [x, y, W, H],
       [
@@ -225,6 +232,7 @@ export function createForest(canvas) {
       ],
       [-edge * 0.12, -h * 0.16, edge, h * 1.5],
       [w + edge * 0.224, -h * 0.22, -edge * 0.71, h * 1.38],
+      [nearX, -h * 0.35, spread, h * 2.1],
     ]);
   }
   return { ready, draw, resize, restore: init };

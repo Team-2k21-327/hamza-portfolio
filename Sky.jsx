@@ -1,9 +1,11 @@
+import { atmosphere } from "./atmosphere.js";
 import { createForest } from "./forest.js";
 import React, { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 
 export default function Sky() {
-  const ref = useRef(null),
+  const effects = useRef(null),
+    ref = useRef(null),
     clock = useRef(0),
     renderer = useRef(null);
   const [paused, setPaused] = useState(
@@ -22,19 +24,23 @@ export default function Sky() {
     const canvas = ref.current;
     const scene = (renderer.current ??= createForest(canvas));
     if (!scene) return;
+    const sky = atmosphere(effects.current);
     let frame,
       last = 0,
       visible = false;
     function resize() {
       scene.resize();
+      sky.resize();
       scene.draw(clock.current);
+      sky.draw(clock.current);
     }
     function draw(now) {
       frame = requestAnimationFrame(draw);
-      if (now - last < 15) return;
+      if (now - last < (canvas.clientWidth <= 600 ? 31 : 15)) return;
       clock.current += Math.min(now - last, 100) / 1000;
       last = now;
       scene.draw(clock.current);
+      sky.draw(clock.current);
     }
     function sync() {
       cancelAnimationFrame(frame);
@@ -89,6 +95,7 @@ export default function Sky() {
         aria-hidden="true"
         className="sky"
       />
+      <canvas ref={effects} aria-hidden="true" className="sky" />
       <button
         className="motion"
         aria-label={label}
