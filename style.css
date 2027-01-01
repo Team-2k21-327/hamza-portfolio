@@ -102,7 +102,7 @@ button svg {
 }
 #Home {
   color: white;
-  background: #0c1025 url("/valley.webp") 65% center / cover;
+  background: #0c1025 url("/dusk.webp") 65% center / cover;
 }
 #Home::after {
   content: "";
@@ -488,5 +488,75 @@ button:hover {
   }
   h1 {
     font-size: min(9.5vw, 78px);
+  }
+}
+.ember {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  body {
+    cursor:
+      url("/ember.svg") 3 3,
+      auto;
+  }
+  .ember:not([hidden]) {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    pointer-events: none;
+    transition: transform 110ms ease-out;
+  }
+  .ember span {
+    display: block;
+    position: absolute;
+    width: 27px;
+    height: 27px;
+    left: -13.5px;
+    top: -13.5px;
+    border: 1px solid #ffd493ac;
+    border-radius: 50%;
+    box-shadow:
+      0 0 14px #ffab5659,
+      inset 0 0 11px #ff9b4640;
+    transition:
+      scale 0.2s,
+      border-color 0.2s;
+    animation: orbit 4s linear infinite;
+  }
+  .ember span::after,
+  .ember span::before {
+    content: "";
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    left: 10px;
+    top: -2px;
+    border-radius: 50%;
+    background: #fff2ba;
+    box-shadow: 0 0 6px 2px #ffa64d;
+  }
+  .ember span::after {
+    left: 5px;
+    top: 22px;
+    width: 2px;
+    height: 2px;
+  }
+  .ember.over-link span {
+    scale: 1.42;
+    border-color: #c4b7ff;
+    box-shadow: 0 0 12px #a692ff70;
+  }
+  .light .ember span {
+    border-color: #7943c8;
+  }
+  body:has(.sky[data-paused="true"]) .ember {
+    display: none;
+  }
+}
+@keyframes orbit {
+  to {
+    transform: rotate(1turn);
   }
 }

@@ -33,6 +33,7 @@ void main(){
    float turn=skull*look+.022*sin(.78*t)*shoulders;
    vec2 v=p.xz-vec2(pivot.x,3.05);
    p.xz+=mat2(cos(turn),sin(turn),-sin(turn),cos(turn))*v-v;
+   p.x+=.0035*sin(t*1.8+uv.y*18.)*(1.-smoothstep(.0,.13,uv.y));
    p.x+=lean*shoulders+skull*(pivot.y-p.y)*.024*sin(.91*t);
    p.y-=.008*breath*shoulders+.003*sin(.82*t)*skull;
    p.z-=.005*breath*shoulders;
@@ -41,9 +42,10 @@ void main(){
  }else{
    float branch=smoothstep(.12,1.,uv.x);
    z=(layer<2.5?1.92:1.45)+.36*uv.y+.29*branch;
-   float wind=sin(t*1.21+uv.y*5.)+.35*sin(t*2.13+uv.y*13.);
-   xy.y+=rect.w*branch*.009*wind;
-   xy.x+=rect.z*branch*.004*sin(t+uv.y*7.);
+   float gust=.86+.32*cos(.86*t)+.19*cos(1.44*t);
+   float wind=gust*(sin(t*1.21+uv.y*5.)+.35*sin(t*2.13+uv.y*13.));
+   xy.y+=rect.w*branch*.015*wind;
+   xy.x+=rect.z*branch*.012*gust*sin(t+uv.y*7.);
  }
  vec3 world=vec3((xy-origin)*z/f,z);
  vec3 view=world-camera;
@@ -73,10 +75,10 @@ void main(){
    float light=exp(-pow(abs((tex.x-.66-.18*sin(t*.28))*5.),2.));
    color.rgb+=vec3(.07,.105,.19)*light*smoothstep(.37,.52,tex.y)*(1.-smoothstep(.62,.84,tex.y));
    if(tex.y>.43&&tex.y<.88){
-     vec2 p=tex*vec2(9.,43.)-vec2(.22*t,.12*sin(t*.6));
+     vec2 p=tex*vec2(9.,43.)-vec2(.22*t+.074*sin(.86*t),.29*sin(t*.6));
      float mist=.7*noise(p)+.3*noise(p*2.1-vec2(.11*t,0.));
      float band=exp(-pow(abs((tex.y-.68)*9.),2.))*smoothstep(.26,.44,tex.x)*(1.-smoothstep(.81,.97,tex.x));
-     color.rgb=mix(color.rgb,vec3(.74,.68,.9),.44*band*mist*mist);
+     color.rgb=mix(color.rgb,vec3(.74,.68,.9),.51*band*mist*mist);
      float water=smoothstep(.53,.78,color.r)*smoothstep(.54,.58,tex.y)*(1.-smoothstep(.68,.71,tex.y))*(1.-smoothstep(.052,.085,abs(q.x)));
      color.rgb+=water*.17*sin(tex.y*960.+t*3.+noise(tex*110.)*5.);
    }
@@ -164,7 +166,7 @@ function software(c, images) {
       c.translate(x - 0.65 * w, y - 0.52 * h);
       if (i === 1) c.translate(3 * Math.sin(0.8 * t), -2 * Math.sin(t * 1.43));
       if (i === 4) c.globalAlpha = Math.min(1, (t % 12) / 2);
-      if (i > 1) c.rotate(0.009 * Math.sin(t + i));
+      if (i > 1) c.rotate(0.018 * Math.sin(t + i));
       if (width < 0) c.scale(-1, 1);
       c.drawImage(images[Math.min(2, i)], 0, 0, Math.abs(width), height);
       c.restore();
@@ -172,7 +174,7 @@ function software(c, images) {
   };
 }
 export function createForest(canvas) {
-  const images = ["valley", "figure", "pine"].map((name) => {
+  const images = ["dusk", "figure", "pine"].map((name) => {
     const img = new Image();
     img.src = new URL("./" + name + ".webp", document.baseURI).href;
     return img;

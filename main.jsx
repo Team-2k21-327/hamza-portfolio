@@ -1,3 +1,4 @@
+import Cursor from "./Cursor.jsx";
 import Sky from "./Sky.jsx";
 import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
@@ -227,6 +228,7 @@ function App() {
   );
   return (
     <div className={light ? "light" : ""}>
+      <Cursor />
       <Header
         light={light}
         toggle={() => {
