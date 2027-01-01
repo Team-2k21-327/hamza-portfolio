@@ -427,3 +427,47 @@ button:hover {
     transition: none !important;
   }
 }
+#Home {
+  position: relative;
+  isolation: isolate;
+}
+.sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.motion {
+  position: absolute;
+  right: 3%;
+  bottom: 24px;
+  z-index: 1;
+  border: 1px solid #ffffff45;
+  background: #101328bd;
+  color: white;
+  border-radius: 50%;
+  padding: 11px;
+}
+.motion svg {
+  width: 16px;
+  height: 16px;
+}
+.light .sky {
+  opacity: 0.65;
+}
+#Home:has(.sky[hidden]) .down {
+  animation: none;
+}
+@media (max-width: 850px) {
+  .motion {
+    bottom: 36px;
+    left: 5%;
+    right: auto;
+  }
+}
+@media (max-width: 600px) {
+  .motion {
+    bottom: 180px;
+  }
+}

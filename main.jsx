@@ -1,3 +1,4 @@
+import Sky from "./Sky.jsx";
 import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -114,6 +115,7 @@ function Header({ light, toggle }) {
 function Hero() {
   return (
     <section id="Home">
+      <Sky />
       <div className="wrap stage">
         <div className="intro">
           <div className="label">
