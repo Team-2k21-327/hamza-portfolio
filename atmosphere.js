@@ -1,3 +1,4 @@
+import { drift } from "./wind.js";
 // All effects are deterministic functions of scene time, including on resume.
 export function atmosphere(canvas) {
   const c = canvas.getContext("2d");
@@ -44,9 +45,9 @@ export function atmosphere(canvas) {
     canvas.height = h * d;
     c.setTransform(d, 0, 0, d, 0, 0);
   }
-  function draw(t) {
+  function draw(t, light) {
     c.clearRect(0, 0, w, h);
-    const breeze = t * 26 + 9 * sin(0.86 * t) + 4 * sin(1.44 * t);
+    const breeze = drift(t);
     const horizon = phone ? 0.72 : 0.61;
     for (let k = 0; k < 3; k++) {
       const span = Math.max(w * 0.72, 440) + k * 85;
@@ -58,45 +59,47 @@ export function atmosphere(canvas) {
       }
     }
     c.globalCompositeOperation = "lighter";
-    for (let i = 0; i < (phone ? 95 : 240); i++) {
-      const [u, v, s, a] = points[i];
-      const x = (u * w + t * (0.85 + s * 0.75)) % w,
-        y = v * h * (phone ? 0.45 : 0.376);
+    if (!light) {
+      for (let i = 0; i < (phone ? 95 : 240); i++) {
+        const [u, v, s, a] = points[i];
+        const x = (u * w + t * (0.85 + s * 0.75)) % w,
+          y = v * h * (phone ? 0.45 : 0.376);
 
-      c.globalAlpha =
-        (0.52 + 0.46 * sin(a + t * (1 + s * 1.5))) * (0.9 - 0.58 * v);
-      if (s > 0.86) halo(x, y, 4, "#becfff77");
-      c.fillStyle = "#e4eeff";
-      c.beginPath();
-      c.arc(x, y, 0.3 + 0.9 * s, 0, 2 * PI);
-      c.fill();
-    }
-    const age = ((t + 0.3) % 6.4) / 1.53;
-    if (age < 1) {
-      const n = Math.floor((t + 0.3) / 6.4) % 3;
-      const x = w * (0.93 - 0.09 * n - 0.37 * age),
-        y = h * (0.056 + 0.025 * n + 0.246 * age);
-      const length = Math.min(w * 0.23, 175),
-        dy = length * 0.56;
-      const trail = c.createLinearGradient(x, y, x + length, y - dy);
-      trail.addColorStop(0, "#fff9ed");
-      trail.addColorStop(0.28, "#bbd7ffb2");
-      trail.addColorStop(1, "#9774fb00");
-      c.globalAlpha = Math.sin(PI * age);
-      c.strokeStyle = trail;
-      c.lineWidth = 1.55;
-      c.beginPath();
-      c.moveTo(x, y);
-      c.lineTo(x + length, y - dy);
-      c.stroke();
-      halo(x, y, 9, "#faf4ff");
+        c.globalAlpha =
+          (0.52 + 0.46 * sin(a + t * (1 + s * 1.5))) * (0.9 - 0.58 * v);
+        if (s > 0.86) halo(x, y, 4, "#becfff77");
+        c.fillStyle = "#e4eeff";
+        c.beginPath();
+        c.arc(x, y, 0.3 + 0.9 * s, 0, 2 * PI);
+        c.fill();
+      }
+      const age = ((t + 0.3) % 6.4) / 1.53;
+      if (age < 1) {
+        const n = Math.floor((t + 0.3) / 6.4) % 3;
+        const x = w * (0.93 - 0.09 * n - 0.37 * age),
+          y = h * (0.056 + 0.025 * n + 0.246 * age);
+        const length = Math.min(w * 0.23, 175),
+          dy = length * 0.56;
+        const trail = c.createLinearGradient(x, y, x + length, y - dy);
+        trail.addColorStop(0, "#fff9ed");
+        trail.addColorStop(0.28, "#bbd7ffb2");
+        trail.addColorStop(1, "#9774fb00");
+        c.globalAlpha = Math.sin(PI * age);
+        c.strokeStyle = trail;
+        c.lineWidth = 1.55;
+        c.beginPath();
+        c.moveTo(x, y);
+        c.lineTo(x + length, y - dy);
+        c.stroke();
+        halo(x, y, 9, "#faf4ff");
+      }
     }
     c.globalAlpha = 0.22 + 0.11 * sin(0.57 * t);
     halo(
       w * (phone ? 0.45 : 0.61),
       h * (phone ? 0.63 : 0.49),
       Math.min(w, h) * 0.28,
-      "#ff995f64",
+      light ? "#fff4cc70" : "#ff995f64",
     );
     for (let i = 240; i < (phone ? 266 : 310); i++) {
       const [u, v, s, a] = points[i];
@@ -118,7 +121,7 @@ export function atmosphere(canvas) {
         Math.min(1, (h - y) / 42, (y - h * 0.2) / 54);
       if (y <= h * 0.2 || y >= h) continue;
       halo(x, y, 6 + 7 * s, i % 3 ? "#ffae503d" : "#9cafff50");
-      c.fillStyle = i % 3 ? "#ffe0a1" : "#e1e6ff";
+      c.fillStyle = light ? "#fff7cc" : i % 3 ? "#ffe0a1" : "#e1e6ff";
       c.beginPath();
       c.arc(x, y, 0.48 + s * 1.35, 0, PI * 2);
       c.fill();

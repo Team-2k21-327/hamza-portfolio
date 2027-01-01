@@ -3,7 +3,7 @@ import { createForest } from "./forest.js";
 import React, { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 
-export default function Sky() {
+export default function Sky({ light }) {
   const effects = useRef(null),
     ref = useRef(null),
     clock = useRef(0),
@@ -31,16 +31,16 @@ export default function Sky() {
     function resize() {
       scene.resize();
       sky.resize();
-      scene.draw(clock.current);
-      sky.draw(clock.current);
+      scene.draw(clock.current, light);
+      sky.draw(clock.current, light);
     }
     function draw(now) {
       frame = requestAnimationFrame(draw);
       if (now - last < (canvas.clientWidth <= 600 ? 31 : 15)) return;
       clock.current += Math.min(now - last, 100) / 1000;
       last = now;
-      scene.draw(clock.current);
-      sky.draw(clock.current);
+      scene.draw(clock.current, light);
+      sky.draw(clock.current, light);
     }
     function sync() {
       cancelAnimationFrame(frame);
@@ -83,7 +83,7 @@ export default function Sky() {
       sizes.disconnect();
       document.removeEventListener("visibilitychange", sync);
     };
-  }, [paused]);
+  }, [paused, light]);
   const label = paused
     ? "Play background animation"
     : "Pause background animation";

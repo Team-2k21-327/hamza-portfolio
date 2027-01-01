@@ -1,3 +1,4 @@
+import { gust, drift } from "./wind.js";
 // The camera faces +Z. Reconstruct rest positions along view rays from the
 // texture coordinates and depth of each surface, then project from the dolly.
 const vertex = `
@@ -6,9 +7,11 @@ uniform vec2 size;
 uniform vec4 rect;
 uniform float layer, t;
 uniform vec3 camera;
+uniform vec2 flow;
+varying float fold;
 varying vec2 tex;
 void main(){
- tex=uv;
+ tex=uv; fold=0.;
  vec2 origin=size*vec2(.65,.52);
  float f=size.y*1.1;
  vec2 xy = rect.xy + uv*rect.zw;
@@ -33,7 +36,21 @@ void main(){
    float turn=skull*look+.022*sin(.78*t)*shoulders;
    vec2 v=p.xz-vec2(pivot.x,3.05);
    p.xz+=mat2(cos(turn),sin(turn),-sin(turn),cos(turn))*v-v;
-   p.x+=.0035*sin(t*1.8+uv.y*18.)*(1.-smoothstep(.0,.13,uv.y));
+   // Free hair tips lift first. The nape and face stay attached to the skull.
+   float tips=1.-smoothstep(.014,.112,uv.y);
+   float flutter=sin(5.1*t-24.*side+16.*uv.y)+.42*sin(8.3*t-48.*side);
+   p.x+=tips*flow.x*(.012+.005*flutter);
+   p.y-=tips*flow.x*(.004+.003*flutter);
+   // Anchor fabric at the neck, shoulder seams and waist. Pressure rolls
+   // over the hood and travels down the sleeves as the fabric relaxes.
+   float hood=smoothstep(.216,.287,uv.y)*(1.-smoothstep(.346,.44,uv.y))*(1.-smoothstep(.16,.29,abs(side)));
+   float sleeve=smoothstep(.22,.34,abs(side))*smoothstep(.265,.42,uv.y);
+   float loose=(.63*smoothstep(.31,.47,uv.y)+hood+sleeve)*(1.-smoothstep(.61,.78,uv.y));
+   float roll=sin(3.65*t-14.*side-15.*uv.y)+.34*sin(5.8*t-29.*side+14.*uv.y);
+   fold=flow.y*loose*roll;
+   p.z-=.018*flow.y*loose+.013*fold;
+   p.x+=.008*flow.y*loose+.003*fold;
+   p.y-=.004*flow.y*hood+.003*fold;
    p.x+=lean*shoulders+skull*(pivot.y-p.y)*.024*sin(.91*t);
    p.y-=.008*breath*shoulders+.003*sin(.82*t)*skull;
    p.z-=.005*breath*shoulders;
@@ -42,10 +59,10 @@ void main(){
  }else{
    float branch=smoothstep(.12,1.,uv.x);
    z=(layer<2.5?1.92:1.45)+.36*uv.y+.29*branch;
-   float gust=.86+.32*cos(.86*t)+.19*cos(1.44*t);
+   float gust=flow.x;
    float wind=gust*(sin(t*1.21+uv.y*5.)+.35*sin(t*2.13+uv.y*13.));
    xy.y+=rect.w*branch*.015*wind;
-   xy.x+=rect.z*branch*.012*gust*sin(t+uv.y*7.);
+   xy.x+=abs(rect.z)*branch*.015*gust*(.6+.65*sin(t+uv.y*7.));
  }
  vec3 world=vec3((xy-origin)*z/f,z);
  vec3 view=world-camera;
@@ -55,6 +72,8 @@ void main(){
 const fragment = `
 precision highp float;
 uniform sampler2D pic;
+uniform float day,travel;
+varying float fold;
 uniform float layer,t;
 varying vec2 tex;
 float hash(vec2 p){
@@ -71,18 +90,21 @@ void main(){
  if(layer<.5){
    vec2 q=tex-vec2(.632,.493);
    float sun=exp(-length(q*vec2(8.,15.)));
-   color.rgb+=sun*vec3(.23,.12,.065)*(.68+.32*sin(.78*t));
+   color.rgb+=sun*mix(vec3(.23,.12,.065),vec3(.07,.06,.04),day)*(.68+.32*sin(.78*t));
    float light=exp(-pow(abs((tex.x-.66-.18*sin(t*.28))*5.),2.));
-   color.rgb+=vec3(.07,.105,.19)*light*smoothstep(.37,.52,tex.y)*(1.-smoothstep(.62,.84,tex.y));
+   color.rgb+=mix(vec3(.07,.105,.19),vec3(.11,.095,.045),day)*light*smoothstep(.37,.52,tex.y)*(1.-smoothstep(.62,.84,tex.y));
    if(tex.y>.43&&tex.y<.88){
-     vec2 p=tex*vec2(9.,43.)-vec2(.22*t+.074*sin(.86*t),.29*sin(t*.6));
+     vec2 p=tex*vec2(9.,43.)-vec2(travel,.29*sin(t*.6));
      float mist=.7*noise(p)+.3*noise(p*2.1-vec2(.11*t,0.));
      float band=exp(-pow(abs((tex.y-.68)*9.),2.))*smoothstep(.26,.44,tex.x)*(1.-smoothstep(.81,.97,tex.x));
-     color.rgb=mix(color.rgb,vec3(.74,.68,.9),.51*band*mist*mist);
+     color.rgb=mix(color.rgb,mix(vec3(.74,.68,.9),vec3(1.,.98,.9),day),.51*band*mist*mist);
      float water=smoothstep(.53,.78,color.r)*smoothstep(.54,.58,tex.y)*(1.-smoothstep(.68,.71,tex.y))*(1.-smoothstep(.052,.085,abs(q.x)));
      color.rgb+=water*.17*sin(tex.y*960.+t*3.+noise(tex*110.)*5.);
    }
- }else if(layer>1.5){ color.rgb*=vec3(.37,.42,.55); if(layer>3.5)color*=smoothstep(0.,2.,mod(t,12.)); }
+ }else if(layer<1.5){
+   color.rgb*=1.+.082*fold;
+   color.rgb+=day*(color.rgb*vec3(.45,.51,.48)+color.a*vec3(.055,.073,.078));
+ }else { color.rgb*=mix(vec3(.37,.42,.55),vec3(.86,.97,.72),day); if(layer>3.5)color*=smoothstep(0.,2.,mod(t,12.)); }
  gl_FragColor=color;
 }`;
 function renderer(gl, images) {
@@ -104,14 +126,13 @@ function renderer(gl, images) {
     throw Error(gl.getProgramInfoLog(program));
   gl.useProgram(program);
   const u = Object.fromEntries(
-    ["size", "rect", "layer", "t", "camera"].map((name) => [
-      name,
-      gl.getUniformLocation(program, name),
-    ]),
+    ["size", "rect", "layer", "t", "camera", "day", "flow", "travel"].map(
+      (name) => [name, gl.getUniformLocation(program, name)],
+    ),
   );
   const verts = [],
     indices = [],
-    n = 64;
+    n = 96;
   for (let y = 0; y <= n; y++)
     for (let x = 0; x <= n; x++) {
       const a = verts.length / 2,
@@ -140,22 +161,28 @@ function renderer(gl, images) {
   });
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  return (w, h, t, cam, planes) => {
+  return (w, h, t, cam, planes, light) => {
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
     gl.uniform2f(u.size, w, h);
     gl.uniform1f(u.t, t);
+    gl.uniform1f(u.day, light ? 1 : 0);
+    gl.uniform1f(u.travel, drift(t) * 0.008);
+    gl.uniform2f(u.flow, gust(t), gust(t - 0.28));
     gl.uniform3fv(u.camera, cam);
     planes.forEach((rect, i) => {
       gl.uniform4fv(u.rect, rect);
       gl.uniform1f(u.layer, i);
-      gl.bindTexture(gl.TEXTURE_2D, textures[Math.min(2, i)]);
+      gl.bindTexture(
+        gl.TEXTURE_2D,
+        textures[light && i === 0 ? 3 : Math.min(2, i)],
+      );
       gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
     });
   };
 }
 // Browsers with GPU acceleration disabled still get the multi-plane dolly.
 function software(c, images) {
-  return (w, h, t, cam, planes) => {
+  return (w, h, t, cam, planes, light) => {
     planes.forEach(([x, y, width, height], i) => {
       const z = [75, 3, 2, 1.6, 1.4][i],
         zoom = z / (z - cam[2]);
@@ -166,15 +193,21 @@ function software(c, images) {
       c.translate(x - 0.65 * w, y - 0.52 * h);
       if (i === 1) c.translate(3 * Math.sin(0.8 * t), -2 * Math.sin(t * 1.43));
       if (i === 4) c.globalAlpha = Math.min(1, (t % 12) / 2);
-      if (i > 1) c.rotate(0.018 * Math.sin(t + i));
+      if (i > 1) c.rotate(0.018 * gust(t) * Math.sin(t + i));
       if (width < 0) c.scale(-1, 1);
-      c.drawImage(images[Math.min(2, i)], 0, 0, Math.abs(width), height);
+      c.drawImage(
+        images[light && i === 0 ? 3 : Math.min(2, i)],
+        0,
+        0,
+        Math.abs(width),
+        height,
+      );
       c.restore();
     });
   };
 }
 export function createForest(canvas) {
-  const images = ["dusk", "figure", "pine"].map((name) => {
+  const images = ["dusk", "figure", "pine", "daybreak"].map((name) => {
     const img = new Image();
     img.src = new URL("./" + name + ".webp", document.baseURI).href;
     return img;
@@ -198,7 +231,7 @@ export function createForest(canvas) {
     canvas.width = Math.round(w * ratio);
     canvas.height = Math.round(h * ratio);
   }
-  function draw(t) {
+  function draw(t, light) {
     if (!render || !w || !h) return;
     const phone = w <= 600;
     const H = Math.max(h * (phone ? 1.33 : 1.09), w * 0.619),
@@ -224,18 +257,25 @@ export function createForest(canvas) {
     const distance = 1 - (t % 12) / 12;
     const spread = edge / (0.55 + distance);
     const nearX = w * 0.24 - (edge * 0.55) / (distance + 0.15);
-    render(w, h, t, cam, [
-      [x, y, W, H],
+    render(
+      w,
+      h,
+      t,
+      cam,
       [
-        center - actorH / 3,
-        h * (phone ? 0.624 : w < 851 ? 0.43 : 0.315),
-        (actorH * 2) / 3,
-        actorH,
+        [x, y, W, H],
+        [
+          center - actorH / 3,
+          h * (phone ? 0.624 : w < 851 ? 0.43 : 0.315),
+          (actorH * 2) / 3,
+          actorH,
+        ],
+        [-edge * 0.12, -h * 0.16, edge, h * 1.5],
+        [w + edge * 0.224, -h * 0.22, -edge * 0.71, h * 1.38],
+        [nearX, -h * 0.35, spread, h * 2.1],
       ],
-      [-edge * 0.12, -h * 0.16, edge, h * 1.5],
-      [w + edge * 0.224, -h * 0.22, -edge * 0.71, h * 1.38],
-      [nearX, -h * 0.35, spread, h * 2.1],
-    ]);
+      light,
+    );
   }
   return { ready, draw, resize, restore: init };
 }

@@ -120,7 +120,7 @@ button svg {
   color: var(--text);
 }
 .light #Home::after {
-  background: linear-gradient(90deg, #faf9fff5, #faf9ffcc 39%, transparent 73%);
+  background: linear-gradient(90deg, #fff9eaee, #fffaf0bc 38%, transparent 66%);
 }
 .stage {
   min-height: max(760px, 100svh);
@@ -367,10 +367,10 @@ button:hover {
   }
   .light #Home::after {
     background: linear-gradient(
-      #faf9fff5,
-      #faf9ffe8 47%,
-      transparent 68%,
-      #faf9ff
+      #f7fcff9c,
+      #fffdf4c9 44%,
+      transparent 69%,
+      #eff6ff80
     );
   }
   .stage {
@@ -451,9 +451,33 @@ button:hover {
   width: 16px;
   height: 16px;
 }
-.light .sky {
-  opacity: 0.65;
+.light #Home {
+  background-image: url("/daybreak.webp");
 }
+.light aside {
+  color: #303c50;
+  background: linear-gradient(115deg, #fffef4ec, #f6fcffde);
+  border-color: #fff9;
+  box-shadow: 0 16px 42px #233a4d33;
+}
+.light aside b {
+  color: #142438;
+}
+.light aside small {
+  color: #46546c;
+}
+.light aside > div:last-child {
+  border-color: #15224227;
+}
+.light .motion {
+  background: #ffffffe0;
+  color: #233449;
+  border-color: #1112;
+}
+.light .down {
+  color: #132334;
+}
+
 #Home:has(.sky[data-paused="true"]) .down {
   animation: none;
 }

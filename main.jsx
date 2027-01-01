@@ -113,10 +113,10 @@ function Header({ light, toggle }) {
     </header>
   );
 }
-function Hero() {
+function Hero({ light }) {
   return (
     <section id="Home">
-      <Sky />
+      <Sky light={light} />
       <div className="wrap stage">
         <div className="intro">
           <div className="label">
@@ -237,7 +237,7 @@ function App() {
         }}
       />
       <main>
-        <Hero />
+        <Hero light={light} />
         <div className="wrap content">
           <section id="About">
             <h2>About me</h2>
