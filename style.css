@@ -102,16 +102,25 @@ button svg {
 }
 #Home {
   color: white;
+  background: #0c1025;
+}
+#Home::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
   background:
-    linear-gradient(0deg, #060917 0%, transparent 29%),
-    linear-gradient(90deg, #040714db, #05071a66 43%, transparent 71%),
-    url("/night.webp") 66% center/cover;
+    linear-gradient(0deg, #080c18, transparent 28%),
+    linear-gradient(90deg, #040714ee, #080b20a8 42%, transparent 70%);
+}
+.stage {
+  z-index: 1;
 }
 .light #Home {
-  background-image:
-    linear-gradient(90deg, #faf9fff5, #faf9ffc7 35%, transparent 75%),
-    url("/night.webp");
   color: var(--text);
+}
+.light #Home::after {
+  background: linear-gradient(90deg, #faf9fff5, #faf9ffcc 39%, transparent 73%);
 }
 .stage {
   min-height: max(760px, 100svh);
@@ -343,37 +352,26 @@ button:hover {
   .down {
     display: none;
   }
-  #Home {
-    background-position: 72% center;
-  }
   .intro p {
     max-width: 62vw;
   }
 }
 @media (max-width: 600px) {
-  #Home {
-    background:
-      linear-gradient(
-        #060914d9,
-        #080c18 42%,
-        #090a1b88 55%,
-        transparent 68%,
-        #080c18 100%
-      ),
-      url("/night.webp") 76% bottom/auto 58% no-repeat,
-      #080c18;
+  #Home::after {
+    background: linear-gradient(
+      #080c18b0,
+      #080c18b8 48%,
+      transparent 67%,
+      #080c18 100%
+    );
   }
-  .light #Home {
-    background:
-      linear-gradient(
-        #faf9ff,
-        #faf9ff 42%,
-        #faf9ff99 56%,
-        transparent 74%,
-        #faf9ff
-      ),
-      url("/night.webp") 76% bottom/auto 58% no-repeat,
-      #faf9ff;
+  .light #Home::after {
+    background: linear-gradient(
+      #faf9fff5,
+      #faf9ffe8 47%,
+      transparent 68%,
+      #faf9ff
+    );
   }
   .stage {
     padding: 120px 0 24px;
@@ -440,9 +438,9 @@ button:hover {
 }
 .motion {
   position: absolute;
+  z-index: 3;
   right: 3%;
   bottom: 24px;
-  z-index: 1;
   border: 1px solid #ffffff45;
   background: #101328bd;
   color: white;
@@ -456,7 +454,7 @@ button:hover {
 .light .sky {
   opacity: 0.65;
 }
-#Home:has(.sky[hidden]) .down {
+#Home:has(.sky[data-paused="true"]) .down {
   animation: none;
 }
 @media (max-width: 850px) {
