@@ -10,4 +10,8 @@ The default site loads local project data without an API. For a database-backed 
 
 Run `VITE_PROJECTS_API=true npm run build` then `npm run api` to serve the UI and read-only API together at http://127.0.0.1:3000. Use a TLS reverse proxy for external hosting. Restore the default build before publishing to Pages. The static list is the fallback for unavailable or empty responses.
 
-The contact link opens a public GitHub issue. Keep sensitive details out of issues.
+## Contact form
+
+Set serviceId, templateId and publicKey in public/emailjs.json and rebuild. Only public browser settings belong here. The footer loads the deployed emailjs.json at runtime. Without all three values it offers a public GitHub contact option and copies a draft locally.
+
+Use a fixed recipient in the EmailJS template. Set Reply-To to {{reply_to}} and include {{name}}, {{email}} and {{message}} in the body. Keep account passwords and private keys out of the repository. Restrict submissions to the portfolio origin in EmailJS where available. The browser cooldown only prevents accidental repeats.

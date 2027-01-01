@@ -71,7 +71,7 @@ void main(){
 }`;
 const fragment = `
 precision highp float;
-uniform sampler2D pic;
+uniform sampler2D pic, morning;
 uniform float day,travel;
 varying float fold;
 uniform float layer,t;
@@ -88,6 +88,11 @@ float noise(vec2 p){
 void main(){
  vec4 color=texture2D(pic,tex);
  if(layer<.5){
+   // Sunlight reaches the peaks before it fills the valley.
+   float phase=day+day*(1.-day)*(.5-tex.y)*.58;
+   vec3 dawn=texture2D(morning,tex).rgb;
+   color.rgb=mix(color.rgb,dawn,phase);
+   color.rgb+=4.*day*(1.-day)*vec3(.14,.066,.008)*exp(-abs(tex.y-.47)*5.);
    vec2 q=tex-vec2(.632,.493);
    float sun=exp(-length(q*vec2(8.,15.)));
    color.rgb+=sun*mix(vec3(.23,.12,.065),vec3(.07,.06,.04),day)*(.68+.32*sin(.78*t));
@@ -159,23 +164,24 @@ function renderer(gl, images) {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
     return tex;
   });
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D, textures[3]);
+  gl.uniform1i(gl.getUniformLocation(program, "morning"), 1);
+  gl.activeTexture(gl.TEXTURE0);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   return (w, h, t, cam, planes, light) => {
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
     gl.uniform2f(u.size, w, h);
     gl.uniform1f(u.t, t);
-    gl.uniform1f(u.day, light ? 1 : 0);
+    gl.uniform1f(u.day, light);
     gl.uniform1f(u.travel, drift(t) * 0.008);
     gl.uniform2f(u.flow, gust(t), gust(t - 0.28));
     gl.uniform3fv(u.camera, cam);
     planes.forEach((rect, i) => {
       gl.uniform4fv(u.rect, rect);
       gl.uniform1f(u.layer, i);
-      gl.bindTexture(
-        gl.TEXTURE_2D,
-        textures[light && i === 0 ? 3 : Math.min(2, i)],
-      );
+      gl.bindTexture(gl.TEXTURE_2D, textures[Math.min(2, i)]);
       gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
     });
   };
@@ -195,13 +201,14 @@ function software(c, images) {
       if (i === 4) c.globalAlpha = Math.min(1, (t % 12) / 2);
       if (i > 1) c.rotate(0.018 * gust(t) * Math.sin(t + i));
       if (width < 0) c.scale(-1, 1);
-      c.drawImage(
-        images[light && i === 0 ? 3 : Math.min(2, i)],
-        0,
-        0,
-        Math.abs(width),
-        height,
-      );
+      c.drawImage(images[Math.min(2, i)], 0, 0, Math.abs(width), height);
+      if (i === 0 && light > 0) {
+        c.globalAlpha = light;
+        c.drawImage(images[3], 0, 0, width, height);
+        c.globalAlpha = 0.11 * 4 * light * (1 - light);
+        c.fillStyle = "#ffc576";
+        c.fillRect(0, 0, width, height);
+      }
       c.restore();
     });
   };

@@ -7,6 +7,9 @@ export default function Sky({ light }) {
   const effects = useRef(null),
     ref = useRef(null),
     clock = useRef(0),
+    daylight = useRef(Number(light)),
+    target = useRef(Number(light)),
+    wake = useRef(null),
     renderer = useRef(null);
   const [paused, setPaused] = useState(
     () =>
@@ -21,6 +24,10 @@ export default function Sky({ light }) {
     return () => motion.removeEventListener("change", change);
   }, []);
   useEffect(() => {
+    target.current = Number(light);
+    wake.current?.();
+  }, [light]);
+  useEffect(() => {
     const canvas = ref.current;
     const scene = (renderer.current ??= createForest(canvas));
     if (!scene) return;
@@ -28,27 +35,49 @@ export default function Sky({ light }) {
     let frame,
       last = 0,
       visible = false;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    function paint() {
+      const x = daylight.current;
+      const mix = x * x * (3 - 2 * x);
+      scene.draw(clock.current, mix);
+      sky.draw(clock.current, mix);
+    }
     function resize() {
       scene.resize();
       sky.resize();
-      scene.draw(clock.current, light);
-      sky.draw(clock.current, light);
+      paint();
     }
     function draw(now) {
-      frame = requestAnimationFrame(draw);
-      if (now - last < (canvas.clientWidth <= 600 ? 31 : 15)) return;
-      clock.current += Math.min(now - last, 100) / 1000;
-      last = now;
-      scene.draw(clock.current, light);
-      sky.draw(clock.current, light);
+      const dt = now - last;
+      if (dt >= (canvas.clientWidth <= 600 ? 31 : 15)) {
+        last = now;
+        if (!paused) clock.current += Math.min(dt, 100) / 1000;
+        const delta = target.current - daylight.current;
+        const step = dt / 2450;
+        daylight.current =
+          reduced.matches || Math.abs(delta) <= step
+            ? target.current
+            : daylight.current + Math.sign(delta) * step;
+        paint();
+      }
+      if (!paused || daylight.current !== target.current)
+        frame = requestAnimationFrame(draw);
     }
     function sync() {
       cancelAnimationFrame(frame);
-      if (!paused && visible && !document.hidden) {
-        last = performance.now();
-        frame = requestAnimationFrame(draw);
+      if (!visible || document.hidden) return;
+      if (reduced.matches) daylight.current = target.current;
+      if (paused && daylight.current === target.current) {
+        paint();
+        return;
       }
+      last = performance.now();
+      frame = requestAnimationFrame(draw);
     }
+    wake.current = () => {
+      if (!visible || document.hidden) daylight.current = target.current;
+      else if (paused || reduced.matches) sync();
+    };
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       sync();
@@ -76,6 +105,7 @@ export default function Sky({ light }) {
     document.addEventListener("visibilitychange", sync);
     return () => {
       disposed = true;
+      wake.current = null;
       canvas.removeEventListener("webglcontextlost", lost);
       canvas.removeEventListener("webglcontextrestored", restore);
       cancelAnimationFrame(frame);
@@ -83,7 +113,7 @@ export default function Sky({ light }) {
       sizes.disconnect();
       document.removeEventListener("visibilitychange", sync);
     };
-  }, [paused, light]);
+  }, [paused]);
   const label = paused
     ? "Play background animation"
     : "Pause background animation";

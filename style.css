@@ -1,5 +1,6 @@
 @import "tailwindcss" source(none);
 @source "./main.jsx";
+@source "./Contact.jsx";
 @font-face {
   font-family: Inter;
   src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")
@@ -26,7 +27,7 @@ body {
   color: var(--text);
 }
 #root > .light {
-  --bg: #faf9ff;
+  --bg: #f4f8fc;
   --panel: white;
   --text: #14152a;
   --muted: #4a5268;
@@ -119,7 +120,7 @@ button svg {
 .light #Home {
   color: var(--text);
 }
-.light #Home::after {
+#Home::before {
   background: linear-gradient(90deg, #fff9eaee, #fffaf0bc 38%, transparent 66%);
 }
 .stage {
@@ -365,7 +366,7 @@ button:hover {
       #080c18 100%
     );
   }
-  .light #Home::after {
+  #Home::before {
     background: linear-gradient(
       #f7fcff9c,
       #fffdf4c9 44%,
@@ -499,7 +500,7 @@ button:hover {
       linear-gradient(0deg, #080c18, transparent 26%),
       linear-gradient(90deg, #040714ee, #080b20ad 50%, transparent 75%);
   }
-  .light #Home::after {
+  #Home::before {
     background: linear-gradient(
       90deg,
       #faf9fff5,
@@ -582,5 +583,154 @@ button:hover {
 @keyframes orbit {
   to {
     transform: rotate(1turn);
+  }
+}
+#Home::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+}
+#Home::after,
+#Home::before {
+  transition: opacity 2.45s cubic-bezier(0.33, 0, 0.67, 1);
+}
+.light #Home::before {
+  opacity: 1;
+}
+.light #Home::after {
+  opacity: 0;
+}
+.stage {
+  z-index: 2;
+}
+#root > div,
+header,
+aside,
+.card,
+.card svg,
+.tag,
+.content p,
+.contact label,
+.contact input,
+.contact textarea,
+small,
+.label,
+.secondary,
+strong,
+.intro p,
+#Home,
+.motion,
+aside b {
+  transition:
+    color 1.35s ease,
+    background-color 1.65s ease,
+    box-shadow 1.5s ease,
+    border-color 1.4s ease,
+    transform 0.23s;
+}
+.light :is(aside, .card) {
+  background: linear-gradient(120deg, #fffdf5f5, #f2f9fff2);
+  border: 1px solid #cfdeeb;
+  box-shadow:
+    0 14px 38px #273a6010,
+    inset 0 1px white;
+  color: #182943;
+}
+.light .tag {
+  background: #e6edff;
+  color: #493b99;
+}
+.light .card p,
+.light .card small {
+  color: #41546c;
+}
+.light .card h3,
+.light aside b {
+  color: #142438;
+}
+.light a.card:hover {
+  border-color: #a999ec;
+  box-shadow: 0 16px 32px #3949771f;
+}
+.contact {
+  display: grid;
+  grid-template-columns: 0.86fr 1.14fr;
+  gap: 6%;
+  align-items: start;
+}
+.contact-link {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  color: var(--accent);
+  font-weight: 600;
+  margin-top: 23px;
+}
+.contact form,
+.contact label {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.contact label {
+  font-weight: 600;
+  font-size: 14px;
+  gap: 7px;
+}
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.contact :is(input, textarea) {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  font: inherit;
+  font-weight: 400;
+  width: 100%;
+  padding: 13px;
+  resize: vertical;
+}
+.contact :is(input, textarea)::placeholder {
+  color: var(--muted);
+}
+.contact .primary {
+  justify-self: start;
+  align-items: center;
+}
+.contact .primary svg {
+  color: inherit;
+}
+.contact button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+.contact small {
+  margin: 0;
+  color: var(--muted);
+}
+@media (max-width: 850px) {
+  .contact {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}
+@media (max-width: 540px) {
+  .fields {
+    grid-template-columns: 1fr;
+  }
+  .card {
+    padding: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #Home::before,
+  #Home::after {
+    transition: none;
   }
 }

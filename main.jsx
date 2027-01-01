@@ -1,3 +1,4 @@
+import { Contact } from "./Contact.jsx";
 import Cursor from "./Cursor.jsx";
 import Sky from "./Sky.jsx";
 import React, { useState, useEffect } from "react";
@@ -17,7 +18,6 @@ import {
   ChevronDown,
   ArrowUp,
   Braces,
-  MessageCircle,
   GitBranch,
 } from "lucide-react";
 import projects from "./projects.json";
@@ -261,28 +261,17 @@ function App() {
             </div>
           </section>
           <Projects />
-          <section id="Contact">
-            <h2>Get in touch</h2>
-            <p>
-              Have a project idea or a question about my code? Start a public
-              conversation on GitHub.
-            </p>
-            <a
-              className="primary mt-7"
-              href={github + "/hamza-portfolio/issues/new"}
-            >
-              <MessageCircle size={18} />
-              Open a GitHub issue <ArrowUpRight size={17} />
-            </a>
-          </section>
-          <footer className="flex justify-between py-9 text-sm">
-            <span>© Rao Muhammad Hamza</span>
-            <a className="flex gap-2" href="#Home">
-              Back to top <ArrowUp size={17} />
-            </a>
-          </footer>
         </div>
       </main>
+      <footer className="wrap content">
+        <Contact github={github} />
+        <div className="flex justify-between py-9 text-sm">
+          <span>© Rao Muhammad Hamza</span>
+          <a className="flex gap-2" href="#Home">
+            Back to top <ArrowUp size={17} />
+          </a>
+        </div>
+      </footer>
     </div>
   );
 }
