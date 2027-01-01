@@ -1,1 +1,13 @@
-# hamza-portfolio
+# Rao Muhammad Hamza
+
+[Portfolio](https://team-2k21-327.github.io/hamza-portfolio/) · React, Vite and Tailwind CSS
+
+Use Node.js 24. Run `npm ci`, then `npm run dev`. Edit projects.json to change the public project list. Before pushing, run `npm test`, `npm audit` and `npm run build`. Review changes and commit the regenerated docs directory with the source. GitHub Pages serves main /docs. Dependabot checks npm packages weekly. Review patches and rebuild before merging.
+
+## Optional MERN mode
+
+The default site loads local project data without an API. For a database-backed deployment, import projects.json as a JSON array into portfolio.projects in MongoDB, add published=true to approved documents, and use a read-only database account. Set MONGODB_URI only on the server. Never put credentials in a VITE variable. The repository names in projects.json form the allowlist.
+
+Run `VITE_PROJECTS_API=true npm run build` then `npm run api` to serve the UI and read-only API together at http://127.0.0.1:3000. Use a TLS reverse proxy for external hosting. Restore the default build before publishing to Pages. The static list is the fallback for unavailable or empty responses.
+
+The contact link opens a public GitHub issue. Keep sensitive details out of issues.

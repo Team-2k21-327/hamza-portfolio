@@ -1,0 +1,14 @@
+[
+  {
+    "repo": "hamza-portfolio",
+    "title": "Personal portfolio",
+    "description": "A night landscape frames my work. The site supports two themes, keyboard navigation and a project feed that can run on MongoDB or a static file.",
+    "tags": ["React", "Vite", "Tailwind CSS", "Express.js"]
+  },
+  {
+    "repo": "team-2k21-327",
+    "title": "GitHub profile",
+    "description": "A developer profile built around a custom SVG header, animated lettering and a snapshot of my activity on GitHub.",
+    "tags": ["SVG", "Markdown", "GitHub"]
+  }
+]
