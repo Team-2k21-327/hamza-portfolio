@@ -27,19 +27,32 @@ import "./style.css";
 const github = "https://github.com/Team-2k21-327";
 const sections = ["Home", "About", "Skills", "Projects", "Contact"];
 function NavigationProgress() {
-  const [run, setRun] = useState(0);
-  useEffect(() => {
-    function navigate(event) {
-      const link = event.target.closest?.('a[href^="#"]');
-      if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !sections.includes(link.hash.slice(1))) return;
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setRun(value => value + 1);
-    }
-    document.addEventListener("click", navigate);
-    return () => document.removeEventListener("click", navigate);
+  const line = useRef(null);
+  useLayoutEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const root = document.scrollingElement || document.documentElement;
+      const range = root.scrollHeight - root.clientHeight;
+      const progress = range > 0 ? Math.max(0, Math.min(1, root.scrollTop / range)) : 0;
+      line.current?.style.setProperty("--scroll-progress", progress.toString());
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    const observer = new ResizeObserver(schedule);
+    observer.observe(document.body);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      if (frame) cancelAnimationFrame(frame);
+    };
   }, []);
-  return run > 0 ? (
-    <div className="navigation-progress" key={run} aria-hidden="true" onAnimationEnd={() => setRun(0)} />
-  ) : null;
+  return <div ref={line} className="navigation-progress" aria-hidden="true" />;
 }
 function TechnologyStack() {
   return (
