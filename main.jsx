@@ -16,23 +16,49 @@ import {
   Check,
   Menu,
   X,
-  Layers,
-  Server,
-  BrainCircuit,
   ChevronDown,
   ArrowUp,
   GitBranch,
 } from "lucide-react";
 import projects from "./projects.json";
+import { technologies } from "./technologies.js";
 import "./style.css";
 
 const github = "https://github.com/Team-2k21-327";
 const sections = ["Home", "About", "Skills", "Projects", "Contact"];
-const stacks = [
-  [Layers, "Frontend", ["HTML", "CSS", "JavaScript", "Tailwind CSS", "React"]],
-  [Server, "Backend", ["Node.js", "Express.js", "MongoDB"]],
-  [BrainCircuit, "AI & ML", ["Python"]],
-];
+function NavigationProgress() {
+  const [run, setRun] = useState(0);
+  useEffect(() => {
+    function navigate(event) {
+      const link = event.target.closest?.('a[href^="#"]');
+      if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !sections.includes(link.hash.slice(1))) return;
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setRun(value => value + 1);
+    }
+    document.addEventListener("click", navigate);
+    return () => document.removeEventListener("click", navigate);
+  }, []);
+  return run > 0 ? (
+    <div className="navigation-progress" key={run} aria-hidden="true" onAnimationEnd={() => setRun(0)} />
+  ) : null;
+}
+function TechnologyStack() {
+  return (
+    <section id="Skills">
+      <h2>Technical stack</h2>
+      <div className="technology-grid">
+        {technologies.map(({name, category, id, path}) => (
+          <AnimatedCard key={name} className={"technology-card tech-" + id}>
+            <div className="technology-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d={path} fill="currentColor" /></svg></div>
+            <div className="technology-copy">
+              <h3>{name}</h3>
+              <span>{category}</span>
+            </div>
+          </AnimatedCard>
+        ))}
+      </div>
+    </section>
+  );
+}
 function Github() {
   return (
     <svg
@@ -140,7 +166,7 @@ function Header({ light, mode, selectTheme }) {
           </a>
         ))}
       </nav>
-      <div className="flex gap-3 items-center">
+      <div className="header-actions flex gap-3 items-center">
         <ThemeControl mode={mode} light={light} selectTheme={selectTheme} />
         <a href={github} className="git flex items-center gap-2">
           <Github />
@@ -179,7 +205,7 @@ function Hero({ light }) {
             I'm <strong>Rao Muhammad Hamza</strong>. I build web apps with the
             MERN stack and explore AI &amp; ML with Python.
           </p>
-          <div className="flex gap-3 mt-8">
+          <div className="hero-actions flex gap-3 mt-8">
             <a className="primary" href="#Projects">
               View projects <ArrowRight size={18} />
             </a>
@@ -316,6 +342,7 @@ function App() {
   return (
     <div className={light ? "light" : ""}>
       <Cursor />
+      <NavigationProgress />
       <Header
         light={light}
         mode={mode}
@@ -333,24 +360,13 @@ function App() {
               testing what happens when many users click at once.
             </p>
           </section>
-          <section id="Skills">
-            <h2>Technical stack</h2>
-            <div className="grid md:grid-cols-3 gap-5">
-              {stacks.map(([Icon, title, items]) => (
-                <AnimatedCard key={title} className="skill-card">
-                  <div className="card-icon"><Icon size={24} /></div>
-                  <h3>{title}</h3>
-                  <Tags items={items} />
-                </AnimatedCard>
-              ))}
-            </div>
-          </section>
+          <TechnologyStack />
           <Projects />
         </div>
       </main>
       <footer className="wrap content">
         <Contact github={github} />
-        <div className="flex justify-between py-9 text-sm">
+        <div className="footer-links flex justify-between py-9 text-sm">
           <span>© Rao Muhammad Hamza</span>
           <a className="flex gap-2" href="#Home">
             Back to top <ArrowUp size={17} />

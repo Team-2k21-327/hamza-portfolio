@@ -43,9 +43,10 @@ export function atmosphere(canvas) {
     w = canvas.clientWidth;
     h = canvas.clientHeight;
     phone = w <= 600;
-    const d = Math.min(devicePixelRatio, 1.5, 1500 / w);
-    canvas.width = w * d;
-    canvas.height = h * d;
+    const d = Math.min(devicePixelRatio, w <= 850 ? 1.15 : 1.5, 1500 / Math.max(w,1), 1200 / Math.max(h,1));
+    const width = Math.max(1, Math.round(w * d)), height = Math.max(1, Math.round(h * d));
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
     c.setTransform(d, 0, 0, d, 0, 0);
   }
   function draw(t, light) {

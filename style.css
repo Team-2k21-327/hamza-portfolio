@@ -980,3 +980,169 @@ aside b {
   :is(.card, .light .card, .profile-card):hover { transform: none; }
   .project-card:hover .project-visual img, .project-card:hover .repository-decoration { transform: none; }
 }
+
+/* Technology tiles — recognizable technologies with restrained theme accents. */
+.technology-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 1.6vw, 20px);
+}
+.technology-card,
+.light .technology-card {
+  --tech-tint: #bda9ff;
+  --tech-wash: color-mix(in srgb, var(--tech-tint) 14%, transparent);
+  flex-direction: row;
+  align-items: center;
+  gap: clamp(12px, 2vw, 22px);
+  min-height: 136px;
+  padding: 23px;
+  background-image: radial-gradient(ellipse at 0% 0%, var(--tech-wash), transparent 77%);
+  border-radius: 23px;
+}
+.technology-card::after {
+  content: "";
+  width: 3px;
+  position: absolute;
+  bottom: 24%;
+  top: 24%;
+  left: 0;
+  border-radius: 0 4px 4px 0;
+  background: var(--tech-tint);
+  opacity: .8;
+  pointer-events: none;
+  transition: opacity .3s, transform .35s;
+}
+.technology-symbol {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  border-radius: 19px;
+  border: 1px solid color-mix(in srgb, var(--tech-tint) 25%, var(--card-outline));
+  background: var(--tech-wash);
+  box-shadow: inset 0 1px 1px #ffffff20, 0 9px 18px var(--card-shadow);
+  transition: transform .35s ease, background-color 1.35s ease;
+}
+.technology-symbol svg {
+  width: 32px;
+  height: 32px;
+  color: var(--tech-tint);
+}
+.technology-copy { min-width: 0; }
+.technology-copy h3 {
+  font-size: clamp(17px, 1.7vw, 23px);
+  letter-spacing: -.045em;
+  line-height: 1.2;
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+.technology-copy span { color: var(--muted); font-size: 13px; font-weight: 500; }
+.technology-card[data-entered="true"]:nth-child(3n+2) { animation-delay: .07s; }
+.technology-card[data-entered="true"]:nth-child(3n+3) { animation-delay: .14s; }
+.tech-html { --tech-tint: #ff997d !important; }
+.tech-css { --tech-tint: #94baff !important; }
+.tech-javascript { --tech-tint: #f6d978 !important; }
+.tech-tailwind { --tech-tint: #65d6df !important; }
+.tech-react { --tech-tint: #90d9ff !important; }
+.tech-node { --tech-tint: #9be29a !important; }
+.tech-express { --tech-tint: #c1bddc !important; }
+.tech-mongo { --tech-tint: #78dfb2 !important; }
+.tech-python { --tech-tint: #98c8ff !important; }
+.light .tech-html { --tech-tint: #b83c20 !important; }
+.light .tech-css { --tech-tint: #245dc2 !important; }
+.light .tech-javascript { --tech-tint: #8b6610 !important; }
+.light .tech-tailwind { --tech-tint: #007f8d !important; }
+.light .tech-react { --tech-tint: #0875a3 !important; }
+.light .tech-node { --tech-tint: #2d793d !important; }
+.light .tech-express { --tech-tint: #4d4968 !important; }
+.light .tech-mongo { --tech-tint: #11764e !important; }
+.light .tech-python { --tech-tint: #3567a1 !important; }
+@media (hover: hover) and (pointer: fine) {
+  .technology-card:hover .technology-symbol { transform: translateY(-3px) rotate(-5deg) scale(1.04); }
+  .technology-card:hover::after { opacity: 1; transform: scaleY(1.25); }
+}
+/* Section-navigation feedback remains independent of the page's scroll. */
+.navigation-progress {
+  height: 3px;
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 190;
+  pointer-events: none;
+  background: linear-gradient(90deg,#8054ed,#c4b5fd,#e9dbff);
+  box-shadow: 0 0 10px #bda9ffb3, 0 0 20px #8054ed66;
+  transform-origin: left center;
+  animation: section-progress 680ms cubic-bezier(.2,.72,.28,1) forwards;
+}
+.light .navigation-progress {
+  background: linear-gradient(90deg,#6042c2,#9560ed,#c18ce7);
+  box-shadow: 0 0 11px #7148e877;
+}
+@keyframes section-progress {
+  0% { transform: scaleX(0); opacity: 1; }
+  40% { transform: scaleX(.72); opacity: 1; }
+  82% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+/* Pointer visuals use the resolved application theme, including manual mode. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html[data-theme="dark"] body { cursor: url("/ember-dark.svg") 3 3, auto; }
+  html[data-theme="light"] body { cursor: url("/ember-light.svg") 3 3, auto; }
+  html[data-theme="dark"] :is(a, button):not(:disabled) { cursor: url("/ember-dark.svg") 3 3, pointer; }
+  html[data-theme="light"] :is(a, button):not(:disabled) { cursor: url("/ember-light.svg") 3 3, pointer; }
+  .ember span { --ring: #c4b5fdbb; --dot: #f4ecff; --bloom: #ac8bff85; border-color: var(--ring); box-shadow: 0 0 14px var(--bloom), inset 0 0 9px var(--bloom); }
+  .light .ember span { --ring: #6042c2a6; --dot: #7148e8; --bloom: #7148e85c; border-color: var(--ring); }
+  .ember span::before, .ember span::after { background: var(--dot); box-shadow: 0 0 6px 2px var(--bloom); }
+  .ember.over-link span { border-color: var(--ring); box-shadow: 0 0 16px var(--bloom); }
+  .contact :is(input, textarea) { cursor: text; }
+}
+@media (max-width: 850px) {
+  .technology-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .technology-card:last-child { grid-column: 1 / -1; }
+  .stage { min-height: max(710px, 100svh); gap: clamp(120px, 22svh, 200px); }
+  .motion { top: 88px; bottom: auto; left: auto; right: 5%; width: 44px; height: 44px; display: grid; place-items: center; }
+  .header-actions { gap: 6px; }
+  .header-actions > :is(button, a), .theme-trigger { min-width: 44px; min-height: 44px; display: grid; place-items: center; }
+  .git { display: flex !important; }
+  .theme-options { right: 0; }
+  nav.opened { max-height: calc(100dvh - 90px); overflow-y: auto; }
+  nav.opened a { min-height: 44px; display: grid; align-content: center; }
+}
+@media (max-width: 600px) {
+  .stage { padding: 118px 0 20px; gap: clamp(96px, 21svh, 180px); }
+  .intro { width: 100%; }
+  .hero-actions { flex-wrap: wrap; gap: 9px; margin-top: 22px; }
+  .hero-actions a { min-height: 45px; padding: 11px 12px; white-space: nowrap; font-size: 13px; }
+  .profile-card { padding: 15px; }
+  .header-actions .git svg:first-child { width: 19px; height: 19px; }
+  .brand { gap: 6px; font-size: 18px; white-space: nowrap; }
+  .brand span { margin-left: -6px; }
+  .technology-card,.light .technology-card { min-height: 144px; align-items: flex-start; flex-direction: column; gap: 14px; padding: 16px; border-radius: 19px; }
+  .technology-card:last-child { flex-direction: row; align-items: center; min-height: 90px; }
+  .technology-symbol { width: 48px; height: 48px; flex-basis: 48px; border-radius: 15px; }
+  .technology-symbol svg { width: 25px; height: 25px; }
+  .technology-copy h3 { font-size: 17px; }
+  .technology-copy span { font-size: 12px; }
+  .technology-card::after { top: 18%; bottom: 18%; }
+  .content h2 { font-size: clamp(36px, 9vw, 48px); margin-bottom: 26px; }
+  .footer-links { align-items: center; flex-wrap: wrap; gap: 12px; }
+}
+@media (max-width: 340px) {
+  .brand { font-size: 16px; }
+  .brand .brand-mark { width: 25px; height: 23px; }
+  .header-actions { gap: 4px; }
+  header { padding: 7px 9px; }
+  .technology-card,.light .technology-card { padding: 13px; }
+  .technology-copy h3 { font-size: 16px; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  .stage { min-height: 570px; padding-top: 100px; gap: 54px; }
+  .motion { top: 86px; bottom: auto; right: 5%; left: auto; }
+  .intro h1 { font-size: clamp(46px, 7vw, 72px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .navigation-progress { display: none; }
+  .technology-symbol, .technology-card::after { transition: none !important; }
+  .technology-card:hover .technology-symbol { transform: none; }
+}

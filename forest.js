@@ -137,7 +137,7 @@ function renderer(gl, images) {
   );
   const verts = [],
     indices = [],
-    n = 96;
+    n = gl.canvas.clientWidth <= 850 ? 52 : 96;
   for (let y = 0; y <= n; y++)
     for (let x = 0; x <= n; x++) {
       const a = verts.length / 2,
@@ -234,9 +234,11 @@ export function createForest(canvas) {
   function resize() {
     w = canvas.clientWidth;
     h = canvas.clientHeight;
-    const ratio = Math.min(devicePixelRatio, 1.6, 1760 / w, 1440 / h);
-    canvas.width = Math.round(w * ratio);
-    canvas.height = Math.round(h * ratio);
+    const compact = w <= 850;
+    const ratio = Math.min(devicePixelRatio, compact ? 1.15 : 1.6, (compact ? 1040 : 1760) / Math.max(w,1), (compact ? 1080 : 1440) / Math.max(h,1));
+    const width = Math.max(1, Math.round(w * ratio)), height = Math.max(1, Math.round(h * ratio));
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
   }
   function draw(t, light) {
     if (!render || !w || !h) return;

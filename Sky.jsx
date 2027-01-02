@@ -11,6 +11,7 @@ export default function Sky({ light }) {
     target = useRef(Number(light)),
     wake = useRef(null),
     renderer = useRef(null);
+  const pausedRef = useRef(false);
   const [paused, setPaused] = useState(
     () =>
       localStorage.getItem("sky") === "paused" ||
@@ -27,6 +28,10 @@ export default function Sky({ light }) {
     target.current = Number(light);
     wake.current?.();
   }, [light]);
+  useEffect(() => {
+    pausedRef.current = paused;
+    wake.current?.();
+  }, [paused]);
   useEffect(() => {
     const canvas = ref.current;
     const scene = (renderer.current ??= createForest(canvas));
@@ -49,9 +54,9 @@ export default function Sky({ light }) {
     }
     function draw(now) {
       const dt = now - last;
-      if (dt >= (canvas.clientWidth <= 600 ? 31 : 15)) {
+      if (dt >= (canvas.clientWidth <= 850 ? 31 : 15)) {
         last = now;
-        if (!paused) clock.current += Math.min(dt, 100) / 1000;
+        if (!pausedRef.current) clock.current += Math.min(dt, 100) / 1000;
         const delta = target.current - daylight.current;
         const step = dt / 2450;
         daylight.current =
@@ -60,14 +65,14 @@ export default function Sky({ light }) {
             : daylight.current + Math.sign(delta) * step;
         paint();
       }
-      if (!paused || daylight.current !== target.current)
+      if (!pausedRef.current || daylight.current !== target.current)
         frame = requestAnimationFrame(draw);
     }
     function sync() {
       cancelAnimationFrame(frame);
       if (!visible || document.hidden) return;
       if (reduced.matches) daylight.current = target.current;
-      if (paused && daylight.current === target.current) {
+      if (pausedRef.current && daylight.current === target.current) {
         paint();
         return;
       }
@@ -76,7 +81,7 @@ export default function Sky({ light }) {
     }
     wake.current = () => {
       if (!visible || document.hidden) daylight.current = target.current;
-      else if (paused || reduced.matches) sync();
+      else sync();
     };
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -113,7 +118,7 @@ export default function Sky({ light }) {
       sizes.disconnect();
       document.removeEventListener("visibilitychange", sync);
     };
-  }, [paused]);
+  }, []);
   const label = paused
     ? "Play background animation"
     : "Pause background animation";

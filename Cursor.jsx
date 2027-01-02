@@ -17,7 +17,7 @@ export default function Cursor() {
       effect.hidden = false;
       effect.style.transform =
         "translate3d(" + e.clientX + "px," + e.clientY + "px,0)";
-      effect.classList.toggle("over-link", !!e.target.closest("a,button"));
+      effect.classList.toggle("over-link", !!e.target.closest("a,button,[role=button]"));
     };
     document.addEventListener("pointermove", move);
     document.documentElement.addEventListener("pointerleave", hide);
