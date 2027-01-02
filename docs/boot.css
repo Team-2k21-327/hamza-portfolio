@@ -1,0 +1,77 @@
+html {
+  --boot-bg: #080c18;
+  --boot-glow: #7754db22;
+  --mark-primary: #baacff;
+  --mark-secondary: #9b7af9;
+  --mark-slash-color: #e9e4ff;
+  background: var(--boot-bg);
+  color-scheme: dark;
+}
+html[data-theme="light"] {
+  --boot-bg: #f4f8fc;
+  --boot-glow: #6042c21b;
+  --mark-primary: #6042c2;
+  --mark-secondary: #8153db;
+  --mark-slash-color: #292042;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  html:not([data-theme]) {
+    --boot-bg: #f4f8fc;
+    --boot-glow: #6042c21b;
+    --mark-primary: #6042c2;
+    --mark-secondary: #8153db;
+    --mark-slash-color: #292042;
+    color-scheme: light;
+  }
+}
+body { margin: 0; background: var(--boot-bg); }
+.brand-mark { display: block; width: 100%; height: auto; overflow: visible; }
+.mark-left { fill: var(--mark-primary); }
+.mark-right { fill: var(--mark-secondary); }
+.mark-slash { fill: none; stroke: var(--mark-slash-color); stroke-width: 2.35; stroke-linecap: round; }
+#page-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at center, var(--boot-glow), transparent 42%), var(--boot-bg);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms ease, visibility 260ms;
+}
+html[data-loading="true"] #page-loader {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+#page-loader .brand-mark { width: clamp(108px, 18vw, 160px); overflow: visible; }
+#page-loader .loader-content { display: grid; justify-items: center; gap: 24px; }
+#page-loader .loader-label {
+  color: var(--mark-primary);
+  font: 500 12px/1.4 system-ui, sans-serif;
+  letter-spacing: .16em;
+}
+html[data-loading="true"] #page-loader .mark-left {
+  animation: loader-left .88s cubic-bezier(.42,0,.58,1) infinite;
+}
+html[data-loading="true"] #page-loader .mark-right {
+  animation: loader-right .88s cubic-bezier(.42,0,.58,1) infinite;
+}
+html[data-loading="true"] #page-loader .mark-slash {
+  animation: loader-slash .88s ease-in-out infinite;
+}
+@keyframes loader-left {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(-12px, -4px); }
+}
+@keyframes loader-right {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(12px, 4px); }
+}
+@keyframes loader-slash { 50% { opacity: .48; } }
+@media (prefers-reduced-motion: reduce) {
+  #page-loader, #page-loader * { animation: none !important; transition: none !important; }
+}

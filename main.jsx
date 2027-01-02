@@ -1,7 +1,10 @@
 import { Contact } from "./Contact.jsx";
 import Cursor from "./Cursor.jsx";
 import Sky from "./Sky.jsx";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
+import BrandMark from "./BrandMark.jsx";
+import AnimatedCard from "./AnimatedCard.jsx";
+import { THEME_QUERY, readTheme, saveTheme, themeIsLight } from "./theme.js";
 import { createRoot } from "react-dom/client";
 import {
   Sun,
@@ -9,7 +12,8 @@ import {
   ArrowRight,
   ArrowUpRight,
   MapPin,
-  CodeXml,
+  Monitor,
+  Check,
   Menu,
   X,
   Layers,
@@ -17,7 +21,6 @@ import {
   BrainCircuit,
   ChevronDown,
   ArrowUp,
-  Braces,
   GitBranch,
 } from "lucide-react";
 import projects from "./projects.json";
@@ -43,7 +46,54 @@ function Github() {
     </svg>
   );
 }
-function Header({ light, toggle }) {
+function ThemeControl({ mode, light, selectTheme }) {
+  const [open, setOpen] = useState(false);
+  const control = useRef(null);
+  const trigger = useRef(null);
+  useEffect(() => {
+    if (!open) return;
+    const closeOutside = (e) => {
+      if (!control.current?.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    return () => document.removeEventListener("pointerdown", closeOutside);
+  }, [open]);
+  const choices = [[Monitor, "system", "System"], [Sun, "light", "Light"], [Moon, "dark", "Dark"]];
+  const Current = mode === "system" ? Monitor : light ? Sun : Moon;
+  return (
+    <div className="theme-control" ref={control} onKeyDown={(e) => {
+      if (e.key === "Escape" && open) { setOpen(false); trigger.current?.focus(); }
+    }}>
+      <button
+        ref={trigger}
+        className="theme-trigger"
+        aria-label={`Theme: ${mode === "system" ? `System (${light ? "light" : "dark"})` : mode}`}
+        aria-expanded={open}
+        aria-controls={open ? "theme-options" : undefined}
+        title="Change color theme"
+        onClick={() => setOpen(!open)}
+      >
+        <Current />
+      </button>
+      {open && (
+        <div className="theme-options" id="theme-options" role="group" aria-label="Color theme">
+          {choices.map(([Icon, value, label]) => (
+            <button key={value} aria-pressed={mode === value} onClick={() => {
+              selectTheme(value);
+              setOpen(false);
+              trigger.current?.focus();
+            }}>
+              <Icon size={16} />
+              <span>{label}</span>
+              {mode === value && <Check size={15} />}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+function Header({ light, mode, selectTheme }) {
   const [open, setOpen] = useState(false),
     [active, setActive] = useState("Home");
   useEffect(() => {
@@ -75,7 +125,7 @@ function Header({ light, toggle }) {
         className="brand flex items-center gap-2"
         onClick={() => setOpen(false)}
       >
-        <CodeXml size={26} />
+        <BrandMark />
         Hamza<span>.</span>
       </a>
       <nav className={open ? "opened" : ""}>
@@ -91,12 +141,7 @@ function Header({ light, toggle }) {
         ))}
       </nav>
       <div className="flex gap-3 items-center">
-        <button
-          aria-label={"Switch to " + (light ? "dark" : "light") + " theme"}
-          onClick={toggle}
-        >
-          {light ? <Moon /> : <Sun />}
-        </button>
+        <ThemeControl mode={mode} light={light} selectTheme={selectTheme} />
         <a href={github} className="git flex items-center gap-2">
           <Github />
           GitHub <ArrowUpRight size={15} />
@@ -143,9 +188,9 @@ function Hero({ light }) {
             </a>
           </div>
         </div>
-        <aside>
+        <aside className="profile-card">
           <div className="flex gap-4 items-center">
-            <div className="avatar">RH</div>
+            <div className="avatar"><BrandMark /></div>
             <div>
               <b>Rao Muhammad Hamza</b>
               <small>Full Stack Developer</small>
@@ -196,16 +241,27 @@ function Projects() {
     <section id="Projects">
       <h2>Featured projects</h2>
       <div className="grid md:grid-cols-2 gap-5">
-        {work.map((p, i) => (
-          <a className="card" key={p.repo} href={github + "/" + p.repo}>
-            <div className="flex justify-between">
-              {i ? <GitBranch /> : <Braces />}
-              <ArrowUpRight />
+        {work.map((p) => (
+          <AnimatedCard as="a" className="project-card" key={p.repo} href={github + "/" + p.repo}>
+            <div className={p.repo === "hamza-portfolio" ? "project-visual landscape-visual" : "project-visual repository-visual"} aria-hidden="true">
+              {p.repo === "hamza-portfolio" ? (
+                <>
+                  <img src="./dusk.webp" alt="" loading="lazy" decoding="async" width="1536" height="1024" />
+                  <img className="day-preview" src="./daybreak.webp" alt="" loading="lazy" decoding="async" width="1536" height="1024" />
+                  <div className="preview-mark"><BrandMark /></div>
+                </>
+              ) : (
+                <div className="repository-decoration"><GitBranch size={44} /><span>&lt;/&gt;</span></div>
+              )}
+              <span className="project-arrow"><ArrowUpRight size={19} /></span>
             </div>
-            <h3>{p.title}</h3>
-            <p>{p.description}</p>
-            <Tags items={p.tags} />
-          </a>
+            <div className="project-detail">
+              <h3>{p.title}</h3>
+              <p>{p.description}</p>
+              <Tags items={p.tags} />
+              <span className="project-link">View repository <ArrowRight size={15} /></span>
+            </div>
+          </AnimatedCard>
         ))}
       </div>
     </section>
@@ -223,18 +279,37 @@ function Tags({ items }) {
   );
 }
 function App() {
-  const [light, setLight] = useState(
-    () => localStorage.getItem("theme") === "light",
-  );
+  const [mode, setMode] = useState(readTheme);
+  const [systemDark, setSystemDark] = useState(() => matchMedia(THEME_QUERY).matches);
+  const light = themeIsLight(mode, systemDark);
+  useEffect(() => {
+    const media = matchMedia(THEME_QUERY);
+    const update = () => setSystemDark(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = light ? "light" : "dark";
+  }, [light]);
+  useEffect(() => {
+    const root = document.documentElement;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const elapsed = performance.now() - Number(root.dataset.bootAt || 0);
+    const timer = setTimeout(() => { delete root.dataset.loading; }, reduced ? 0 : Math.max(0, 880 - elapsed));
+    return () => clearTimeout(timer);
+  }, []);
+  const selectTheme = (value) => {
+    saveTheme(value);
+    setMode(value);
+  };
   return (
     <div className={light ? "light" : ""}>
       <Cursor />
       <Header
         light={light}
-        toggle={() => {
-          localStorage.setItem("theme", light ? "dark" : "light");
-          setLight(!light);
-        }}
+        mode={mode}
+        selectTheme={selectTheme}
       />
       <main>
         <Hero light={light} />
@@ -252,11 +327,11 @@ function App() {
             <h2>Technical stack</h2>
             <div className="grid md:grid-cols-3 gap-5">
               {stacks.map(([Icon, title, items]) => (
-                <article key={title} className="card">
-                  <Icon />
+                <AnimatedCard key={title} className="skill-card">
+                  <div className="card-icon"><Icon size={24} /></div>
                   <h3>{title}</h3>
                   <Tags items={items} />
-                </article>
+                </AnimatedCard>
               ))}
             </div>
           </section>

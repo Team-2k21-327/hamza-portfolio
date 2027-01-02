@@ -8,17 +8,31 @@
       content="default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.emailjs.com; base-uri 'none'; form-action 'none'; object-src 'none'"
     />
     <meta name="referrer" content="no-referrer" />
-    <link rel="preload" as="image" href="./dusk.webp" />
+    <script src="./theme-init.js"></script>
+    <link rel="stylesheet" href="./boot.css" />
+    <link rel="preload" as="image" href="./dusk.webp" media="(prefers-color-scheme: dark)" />
+    <link rel="preload" as="image" href="./daybreak.webp" media="(prefers-color-scheme: light)" />
     <title>Rao Muhammad Hamza · Full Stack Developer</title>
     <meta
       name="description"
       content="Rao Muhammad Hamza builds web applications with the MERN stack and explores AI and machine learning with Python."
     />
     <link rel="icon" href="./icon.svg" />
-    <script type="module" crossorigin src="./assets/index-CQ-9p8zh.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BZts88Wx.css">
+    <script type="module" crossorigin src="./assets/index-DmddBZgR.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Cx5RYvf_.css">
   </head>
   <body>
+    <div id="page-loader" role="status" aria-label="Loading portfolio">
+      <div class="loader-content" aria-hidden="true">
+        <svg class="brand-mark" viewBox="0 0 116 100" focusable="false">
+          <path class="mark-left" d="M4 18 66 19 70 25 39 79 35 71 61 26 8 26Z" />
+          <path class="mark-right" d="M79 24 84 32 60 78 109 76 114 84 55 86 51 80Z" />
+          <path class="mark-slash" d="M83 6 39 94" />
+        </svg>
+        <span class="loader-label">Loading</span>
+      </div>
+    </div>
+    <noscript>Enable JavaScript to view the portfolio.</noscript>
     <div id="root"></div>
   </body>
 </html>

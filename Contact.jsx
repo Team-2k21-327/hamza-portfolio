@@ -1,5 +1,6 @@
 import React, { useRef, useState } from "react";
 import { ArrowUpRight, Send, Copy } from "lucide-react";
+import AnimatedCard from "./AnimatedCard.jsx";
 
 export function Contact({ github }) {
   const [settings, setSettings] = useState(null);
@@ -111,7 +112,7 @@ export function Contact({ github }) {
           Open a GitHub issue <ArrowUpRight size={17} />
         </a>
       </div>
-      <form className="card" onSubmit={submit} aria-label="Contact me">
+      <AnimatedCard as="form" className="contact-card" onSubmit={submit} aria-label="Contact me">
         {configured && (
           <div className="fields">
             <label>
@@ -170,7 +171,7 @@ export function Contact({ github }) {
               ? "I’ll send a confirmation to your email address."
               : "Copy your draft and paste it into a GitHub issue.")}
         </small>
-      </form>
+      </AnimatedCard>
     </section>
   );
 }
