@@ -290,8 +290,18 @@ function App() {
     return () => media.removeEventListener("change", update);
   }, []);
   useLayoutEffect(() => {
-    document.documentElement.dataset.theme = light ? "light" : "dark";
+    const resolved = light ? "light" : "dark";
+    document.documentElement.dataset.theme = resolved;
+    const favicon = document.getElementById("site-favicon");
+    if (favicon) favicon.href = "./icon-" + resolved + ".svg";
   }, [light]);
+  useLayoutEffect(() => {
+    // The hash may have been resolved before React had mounted the sections.
+    const id = window.location.hash.slice(1);
+    if (sections.includes(id) && id !== "Home") {
+      document.getElementById(id)?.scrollIntoView({ behavior: "instant" });
+    }
+  }, []);
   useEffect(() => {
     const root = document.documentElement;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;

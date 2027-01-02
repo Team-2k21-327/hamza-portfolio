@@ -9,6 +9,8 @@
   root.dataset.theme = mode === "system"
     ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
     : mode;
+  const favicon = document.getElementById("site-favicon");
+  if (favicon) favicon.href = "./icon-" + root.dataset.theme + ".svg";
   root.dataset.loading = "true";
   root.dataset.bootAt = String(performance.now());
   // A failed module must never leave a permanent splash screen.

@@ -18,14 +18,16 @@ test("pre-render boot theme agrees with application theme and has a bounded fall
     for (const systemDark of [false, true]) {
       const dataset = {};
       let watchdog;
+      const favicon = {};
       runInNewContext(bootScript, {
-        document: { documentElement: { dataset } },
+        document: { documentElement: { dataset }, getElementById: () => favicon },
         localStorage: { getItem: () => stored },
         matchMedia: () => ({ matches: systemDark }),
         performance: { now: () => 12 },
         setTimeout: (fn, ms) => { watchdog = fn; assert.equal(ms, 8000); },
       });
       assert.equal(dataset.theme, themeIsLight(normalizeTheme(stored), systemDark) ? "light" : "dark");
+      assert.equal(favicon.href, "./icon-" + dataset.theme + ".svg");
       assert.equal(dataset.loading, "true");
       watchdog();
       assert.equal(dataset.loading, undefined);
